@@ -1,0 +1,39 @@
+name: Coastal post
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 22 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coast-profile
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    if: github.repository == format('{0}/{0}', github.repository_owner) && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - name: Read public projects and contribution calendar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/build.mjs "$GITHUB_REPOSITORY_OWNER"
+      - name: Publish the generated profile when it changed
+        run: |
+          git add README.md assets activity.json
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m '更新海岸邮局的项目与贡献图'
+            git push
+          fi

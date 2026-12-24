@@ -1,0 +1,61 @@
+import { execFileSync } from 'node:child_process'
+import { weeklyCounts } from './tide.mjs'
+
+// The workflow uses the runner's GitHub CLI. Never send a local secret to the renderer.
+const query = `query($login:String!, $cursor:String, $firstPage:Boolean!) {
+  user(login:$login) {
+    login
+    repositories(first:100, after:$cursor, privacy:PUBLIC, ownerAffiliations:[OWNER], isFork:false) {
+      nodes { name description stargazerCount primaryLanguage { name } pushedAt isArchived }
+      pageInfo { hasNextPage endCursor }
+    }
+    contributionsCollection @include(if:$firstPage) {
+      contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
+    }
+  }
+}`
+
+function queryGitHub(login, cursor) {
+  const args = ['api', 'graphql', '-f', 'query=' + query, '-f', 'login=' + login,
+    '-F', 'firstPage=' + !cursor]
+  if (cursor) args.push('-f', 'cursor=' + cursor)
+  const response = JSON.parse(execFileSync('gh', args, {encoding: 'utf8'}))
+  if (response.errors) throw new Error(response.errors[0].message)
+  return response.data.user
+}
+
+export function fetchProfile(owner, request = queryGitHub) {
+  let cursor, login, weeks
+  const repos = []
+  do {
+    const page = request(owner, cursor)
+    if (!cursor) {
+      login = page.login
+      weeks = weeklyCounts(page.contributionsCollection.contributionCalendar)
+    }
+    repos.push(...page.repositories.nodes)
+    const info = page.repositories.pageInfo
+    cursor = info.hasNextPage ? info.endCursor : null
+  } while (cursor)
+  const projects = repos.filter(r => !r.isArchived && r.name.toLowerCase() !== login.toLowerCase())
+    .sort((a,b) => (b.pushedAt || '').localeCompare(a.pushedAt || ''))
+    .map(r => ({ name: r.name, description: r.description || '', language: r.primaryLanguage?.name || '', stars: r.stargazerCount }))
+  return {
+    login,
+    weeks,
+    repositories: repos.length,
+    stars: repos.reduce((sum,r) => sum + r.stargazerCount, 0),
+    latest: projects[0]?.name,
+    projects
+  }
+}
+
+export function selectProjects(data, choices) {
+  const all = data.projects || []
+  if (!choices.length) return [...all].sort((a,b) => b.stars - a.stars).slice(0, 5)
+  return choices.map(choice => {
+    const found = all.find(item => item.name === choice.name)
+    if (!found) throw new Error('未找到配置的公开项目 ' + choice.name)
+    return {...found, description: choice.description ?? found.description, english: choice.english}
+  })
+}
