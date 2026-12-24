@@ -37,8 +37,9 @@ export function fetchProfile(owner, request = queryGitHub) {
     const info = page.repositories.pageInfo
     cursor = info.hasNextPage ? info.endCursor : null
   } while (cursor)
-  const projects = repos.filter(r => !r.isArchived && r.name.toLowerCase() !== login.toLowerCase())
+  const recent = repos.filter(r => !r.isArchived && r.name.toLowerCase() !== login.toLowerCase())
     .sort((a,b) => (b.pushedAt || '').localeCompare(a.pushedAt || ''))
+  const projects = recent
     .map(r => ({ name: r.name, description: r.description || '', language: r.primaryLanguage?.name || '', stars: r.stargazerCount }))
   return {
     login,
@@ -46,6 +47,7 @@ export function fetchProfile(owner, request = queryGitHub) {
     repositories: repos.length,
     stars: repos.reduce((sum,r) => sum + r.stargazerCount, 0),
     latest: projects[0]?.name,
+    latestDate: recent[0]?.pushedAt?.slice(0,10),
     projects
   }
 }

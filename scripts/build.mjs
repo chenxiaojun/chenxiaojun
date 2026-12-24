@@ -29,7 +29,7 @@ const studio = [
 ]
 
 export function build(config, data, dir = '.') {
-  const profile = { ...config, name: config.name || data.login || 'Ricky' }
+  const profile = { ...config, login: data.login, name: config.name || data.login || 'Ricky' }
   const url = data.login ? 'https://github.com/' + data.login : ''
   const items = selectProjects(data, config.projects)
   const blocks = []

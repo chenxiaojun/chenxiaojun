@@ -17,10 +17,12 @@ npm test
 
 GitHub 在个人页展示[与账号同名的公开仓库中的 README](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/managing-your-profile-readme)。本地目录名可以保持 `coast-profile`。
 
-在自己的账号下[创建一个空的公开仓库](https://github.com/new)，仓库名填 GitHub 用户名，保留默认分支 `main`，不要让 GitHub 初始化文件。在本地仓库运行以下命令，将两处 `USERNAME` 换成用户名。
+当前主页为 [Ricky @chenxiaojun](https://github.com/chenxiaojun) 制作。首次构建采用 2026 年 12 月 24 日的[公开项目](https://github.com/chenxiaojun?tab=repositories)与[贡献日历](https://github.com/users/chenxiaojun/contributions)。`activity.json` 保存了当时的统计，后续由工作流刷新。
+
+用 `chenxiaojun` 登录 GitHub 后，[新建同名公开仓库](https://github.com/new?name=chenxiaojun)，保留默认分支 `main`，不要让 GitHub 初始化文件。在本地 Git 仓库执行以下命令。
 
 ```sh
-git remote add origin https://github.com/USERNAME/USERNAME.git
+git remote add origin https://github.com/chenxiaojun/chenxiaojun.git
 git push -u origin main
 ```
 
@@ -28,9 +30,9 @@ git push -u origin main
 
 ## 更新内容
 
-- `profile.json` 中的 `name` 留空时，离线初稿用 Ricky，首次同步后使用 GitHub 登录名。填入昵称可固定署名。`intro` 和 `english` 是两行自介。
+- `profile.json` 中的 `name` 已设为 Ricky，留空时使用 GitHub 登录名。`intro` 和 `english` 是两行自介。
 - `projects` 留空时按星标数选取最多五个公开项目，同星标时优先展示近期推送的项目。排除 Fork、已归档仓库和主页自身。项目说明来自仓库描述。
-- 自选项目时，按展示顺序填写 `projects` 数组。每个对象用 `name` 指定自己的公开仓库名，可用 `description` 和 `english` 补充双语介绍。例如 `{"name":"my-tool","description":"整理下载目录的小工具。","english":"A small tool for sorting downloads."}`。首次同步之前先保持空数组。
+- `projects` 已按展示顺序列出五个项目。每个对象用 `name` 指定公开仓库名，`description` 和 `english` 负责双语介绍。仓库改名或归档时请同步调整该列表，否则构建会提示找不到项目。
 - `art/` 保存原创插画和[完整提示词](art/PROMPTS.md)。`scripts/boat.mjs` 绘制像素帆船，`scripts/letters.mjs` 绘制邮票和项目列表，`scripts/tide.mjs` 按周绘制贡献图。`scripts/print.mjs` 使用 DM Serif Display、Crimson Pro 和站酷小薇体的字形轮廓，三款字体均按 OFL 1.1 授权。
 
 ## 自动刷新
@@ -38,6 +40,6 @@ git push -u origin main
 在同名仓库推送到 `main`、手动运行 **Actions → Coastal post → Run workflow** 或每天北京时间 06:23 的定时任务都会触发更新。[工作流](.github/workflows/profile.yml) 用 GitHub 托管运行器的临时令牌和 [GitHub CLI](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-github-cli) 查询公开项目与[贡献日历](https://docs.github.com/en/graphql/reference/users#contributioncalendar)。不需要配置个人令牌。
 
 - 公开仓库与累计星标统计仅计入自有的公开非 Fork 仓库，含归档项目与主页。最近更新按可展示项目的推送时间选取。
-- 每周贡献按 GitHub 返回的日历汇总，首尾可能不是完整周。总数会和 GitHub 返回值核对。
+- 每周贡献按 GitHub 返回的日历汇总，首尾可能不是完整周。总数会和 GitHub 返回值核对。红点表示周贡献的并列峰值，活跃周指至少有一次贡献的周。
 - 发布前展示「制作手记」，有公开项目后展示「项目选录」。没有贡献记录快照时隐藏年度图。成功后保存 `activity.json`，本地再次构建可离线复用。
 - 没有内容变化时不会创建提交。查询或测试失败时工作流停止，保留已发布版本。在 Actions 中可查看失败步骤，若写入失败需检查仓库权限和分支保护。

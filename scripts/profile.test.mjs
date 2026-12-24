@@ -31,6 +31,7 @@ test('分页统计公开自有项目，近期更新排除主页和归档仓库',
   assert.equal(data.repositories, 4)
   assert.equal(data.stars, 17)
   assert.equal(data.latest, 'last')
+  assert.equal(data.latestDate, '2026-01-17')
   assert.deepEqual(selectProjects(data, []).map(item => item.name), ['best','last'])
 })
 
@@ -46,7 +47,14 @@ test('核对周贡献与全年总数，零贡献也能画图', () => {
   assert.deepEqual(data.weeks.map(w => w.count), [3, 9])
   assert.throws(() => weeklyCounts({...calendar, totalContributions: 13}), /不完整/)
   const blank = tide(data.weeks.map(w => ({...w, count:0})), true)
-  assert.doesNotMatch(blank, /NaN|Infinity|单周最高/)
+  assert.doesNotMatch(blank, /NaN|Infinity|单周最高|活跃|<circle/)
+})
+
+test('并列峰值全部标注，活跃周数只计非零周', () => {
+  const weeks = [0,1,1,0,1,0,1].map((count,i) => ({date:'2026-01-0'+(i+1), count}))
+  const graph = tide(weeks, true)
+  assert.match(graph, /4 次贡献 · 活跃 4 周/)
+  assert.equal(graph.match(/<circle/g).length, 4)
 })
 
 test('初次预览不编造统计，发布后只链接到仓库所有者和本地资源', () => {

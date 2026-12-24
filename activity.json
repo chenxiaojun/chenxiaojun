@@ -1,0 +1,331 @@
+{
+  "login": "chenxiaojun",
+  "weeks": [
+    {
+      "date": "2025-12-21",
+      "count": 0
+    },
+    {
+      "date": "2025-12-28",
+      "count": 0
+    },
+    {
+      "date": "2026-01-04",
+      "count": 0
+    },
+    {
+      "date": "2026-01-11",
+      "count": 0
+    },
+    {
+      "date": "2026-01-18",
+      "count": 0
+    },
+    {
+      "date": "2026-01-25",
+      "count": 0
+    },
+    {
+      "date": "2026-02-01",
+      "count": 0
+    },
+    {
+      "date": "2026-02-08",
+      "count": 0
+    },
+    {
+      "date": "2026-02-15",
+      "count": 0
+    },
+    {
+      "date": "2026-02-22",
+      "count": 0
+    },
+    {
+      "date": "2026-03-01",
+      "count": 0
+    },
+    {
+      "date": "2026-03-08",
+      "count": 0
+    },
+    {
+      "date": "2026-03-15",
+      "count": 0
+    },
+    {
+      "date": "2026-03-22",
+      "count": 0
+    },
+    {
+      "date": "2026-03-29",
+      "count": 0
+    },
+    {
+      "date": "2026-04-05",
+      "count": 0
+    },
+    {
+      "date": "2026-04-12",
+      "count": 0
+    },
+    {
+      "date": "2026-04-19",
+      "count": 0
+    },
+    {
+      "date": "2026-04-26",
+      "count": 0
+    },
+    {
+      "date": "2026-05-03",
+      "count": 0
+    },
+    {
+      "date": "2026-05-10",
+      "count": 0
+    },
+    {
+      "date": "2026-05-17",
+      "count": 0
+    },
+    {
+      "date": "2026-05-24",
+      "count": 0
+    },
+    {
+      "date": "2026-05-31",
+      "count": 0
+    },
+    {
+      "date": "2026-06-07",
+      "count": 0
+    },
+    {
+      "date": "2026-06-14",
+      "count": 0
+    },
+    {
+      "date": "2026-06-21",
+      "count": 0
+    },
+    {
+      "date": "2026-06-28",
+      "count": 0
+    },
+    {
+      "date": "2026-07-05",
+      "count": 0
+    },
+    {
+      "date": "2026-07-12",
+      "count": 0
+    },
+    {
+      "date": "2026-07-19",
+      "count": 0
+    },
+    {
+      "date": "2026-07-26",
+      "count": 0
+    },
+    {
+      "date": "2026-08-02",
+      "count": 0
+    },
+    {
+      "date": "2026-08-09",
+      "count": 0
+    },
+    {
+      "date": "2026-08-16",
+      "count": 0
+    },
+    {
+      "date": "2026-08-23",
+      "count": 0
+    },
+    {
+      "date": "2026-08-30",
+      "count": 0
+    },
+    {
+      "date": "2026-09-06",
+      "count": 0
+    },
+    {
+      "date": "2026-09-13",
+      "count": 0
+    },
+    {
+      "date": "2026-09-20",
+      "count": 0
+    },
+    {
+      "date": "2026-09-27",
+      "count": 0
+    },
+    {
+      "date": "2026-10-04",
+      "count": 0
+    },
+    {
+      "date": "2026-10-11",
+      "count": 0
+    },
+    {
+      "date": "2026-10-18",
+      "count": 0
+    },
+    {
+      "date": "2026-10-25",
+      "count": 0
+    },
+    {
+      "date": "2026-11-01",
+      "count": 0
+    },
+    {
+      "date": "2026-11-08",
+      "count": 1
+    },
+    {
+      "date": "2026-11-15",
+      "count": 0
+    },
+    {
+      "date": "2026-11-22",
+      "count": 1
+    },
+    {
+      "date": "2026-11-29",
+      "count": 1
+    },
+    {
+      "date": "2026-12-06",
+      "count": 0
+    },
+    {
+      "date": "2026-12-13",
+      "count": 1
+    },
+    {
+      "date": "2026-12-20",
+      "count": 0
+    }
+  ],
+  "repositories": 18,
+  "stars": 2,
+  "latest": "vue-project",
+  "latestDate": "2024-10-29",
+  "projects": [
+    {
+      "name": "vue-project",
+      "description": "",
+      "language": "Vue",
+      "stars": 0
+    },
+    {
+      "name": "logadmin",
+      "description": "",
+      "language": "Ruby",
+      "stars": 0
+    },
+    {
+      "name": "gittesst",
+      "description": "git test",
+      "language": "",
+      "stars": 0
+    },
+    {
+      "name": "hike_api",
+      "description": "",
+      "language": "Ruby",
+      "stars": 0
+    },
+    {
+      "name": "hike_model",
+      "description": "",
+      "language": "Ruby",
+      "stars": 0
+    },
+    {
+      "name": "hike_cms",
+      "description": "",
+      "language": "Ruby",
+      "stars": 0
+    },
+    {
+      "name": "chenxiaojun.github.io",
+      "description": "",
+      "language": "JavaScript",
+      "stars": 0
+    },
+    {
+      "name": "jmessage",
+      "description": "极光IM",
+      "language": "Ruby",
+      "stars": 1
+    },
+    {
+      "name": "ricky-go",
+      "description": "",
+      "language": "Go",
+      "stars": 0
+    },
+    {
+      "name": "ricky-golib",
+      "description": "",
+      "language": "Go",
+      "stars": 0
+    },
+    {
+      "name": "ctrip",
+      "description": "ctrip-携程酒店机票商户对接接口",
+      "language": "Ruby",
+      "stars": 1
+    },
+    {
+      "name": "webpack-demo",
+      "description": "",
+      "language": "JavaScript",
+      "stars": 0
+    },
+    {
+      "name": "kuaidiniao",
+      "description": "",
+      "language": "Ruby",
+      "stars": 0
+    },
+    {
+      "name": "ricky-fullstack",
+      "description": "",
+      "language": "",
+      "stars": 0
+    },
+    {
+      "name": "ricky-es6",
+      "description": "",
+      "language": "JavaScript",
+      "stars": 0
+    },
+    {
+      "name": "ruby-daily",
+      "description": "",
+      "language": "HTML",
+      "stars": 0
+    },
+    {
+      "name": "yl_pay",
+      "description": "",
+      "language": "Ruby",
+      "stars": 0
+    },
+    {
+      "name": "jenkins_test",
+      "description": "",
+      "language": "Ruby",
+      "stars": 0
+    }
+  ]
+}

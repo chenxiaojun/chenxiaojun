@@ -91,7 +91,7 @@ export function letter(item, index, mobile) {
     y += 23
   }
   const label = item.language || ''
-  const hasStars = Number.isInteger(item.stars)
+  const hasStars = item.stars > 0
   if (mobile) {
     if (hasStars) body += star(x+8, y-3) + type(item.stars.toLocaleString('en-US'), x+24, y+2, 17, 'title', 'red')
     if (label) body += mono(label, w-14, y+2, 13, 'blue', 'end', 1)

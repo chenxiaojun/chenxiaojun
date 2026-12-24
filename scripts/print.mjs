@@ -25,7 +25,7 @@ export function svg(title, width, height, body) {
 svg{--ink:#173853;--text:#264960;--muted:#526d80;--blue:#126f94;--red:#c34a31;--rule:#a9cbd4;--foam:#d5edf0;--water:#56b5c0;--paper:#fff}
 @media(prefers-color-scheme:dark){svg{--ink:#f0f4ed;--text:#d6e8ee;--muted:#a5becc;--blue:#7fdaef;--red:#ff9879;--rule:#466c7c;--foam:#1a3a49;--water:#4099a6;--paper:#0d1117}}
 </style>
-${body.trim()}
+${body.trim().replace(/[ \t]+$/gm, '')}
 </svg>
 `
 }
@@ -102,14 +102,15 @@ function cancellation(x, y, scale) {
 }
 
 export function cover(profile, mobile) {
-  const { name, intro, english } = profile
+  const { name, login, intro, english } = profile
   const w = mobile ? 390 : 960, area = mobile ? 362 : 402
   const size = Math.min(mobile ? 74 : 102, area / measure(name, 'signature', 1))
   const length = measure(name, 'signature', size)
   const picW = mobile ? 368 : 520
   const nameY = mobile ? 104 : 150
   const lineY = nameY + 13
-  const alt = `${name} · ${intro} ${english} · 戴红围巾的三花猫眺望海角灯塔`
+  const handle = login ? '@' + login : ''
+  const alt = `${name} ${handle} · ${intro} ${english} · 戴红围巾的三花猫眺望海角灯塔`
   const caption = mobile ? 179 : 241
   return svg(alt, w, mobile ? 422 : 310, `
   <g transform="translate(${mobile ? 9 : 12} 0)">
@@ -119,6 +120,7 @@ export function cover(profile, mobile) {
       ${Array.from({length: 7}, (_, i) => `<path d="M${158+i*11} 15l6 -10" stroke="var(--${i%2 ? 'red' : 'blue'})" stroke-width="4"/>`).join('')}
     </g>
     ${type(name, 0, nameY, size, 'signature')}
+    ${handle && area - length > 100 ? type(handle, length + 18, nameY - 2, mobile ? 19 : 21, 'italic', 'blue', area - length - 20) : ''}
     <path d="M0 ${lineY+4}q${length*.38} -12 ${length} -1q${-length*.52} -5 ${-length} 1" fill="var(--water)"/>
     ${type(intro, 0, caption - (mobile ? 30 : 34), mobile ? 21 : 23.5, 'roman', 'text', area+4)}
     ${type(english, 0, caption, mobile ? 19.5 : 21.5, 'italic', 'muted', area)}

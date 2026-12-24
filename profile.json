@@ -1,6 +1,32 @@
 {
-  "name": "",
+  "name": "Ricky",
   "intro": "把重复的工作交给脚本，留点时间看海。",
   "english": "I write scripts to make time for the sea.",
-  "projects": []
+  "projects": [
+    {
+      "name": "vue-project",
+      "description": "用 Vue 搭仪表盘，试验 D3 可视化。",
+      "english": "A Vue dashboard with D3 experiments."
+    },
+    {
+      "name": "jmessage",
+      "description": "用 Ruby 接入极光 IM，支持批量注册、用户查询和资料更新。",
+      "english": "A Ruby client for batch registration, lookup and profile updates in JMessage."
+    },
+    {
+      "name": "kuaidiniao",
+      "description": "输入快递公司编码和运单号，通过快递鸟查询包裹轨迹。",
+      "english": "Track a parcel through Kuaidiniao with a carrier code and tracking number."
+    },
+    {
+      "name": "logadmin",
+      "description": "在 Rails 里查 Elasticsearch 日志。",
+      "english": "Query Elasticsearch logs from Rails."
+    },
+    {
+      "name": "ricky-go",
+      "description": "按天整理 Go 基础练习，收集读书示例和小项目。",
+      "english": "My Go notebook, with daily exercises, book examples and small projects."
+    }
+  ]
 }
