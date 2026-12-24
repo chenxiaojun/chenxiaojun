@@ -1,16 +1,17 @@
 import { readFileSync } from 'node:fs'
 import opentype from 'opentype.js'
+import subsetFont from 'subset-font'
+import { fromRoot } from './paths.mjs'
 
-function font(name, weight, variant = 'normal', subset = 'latin') {
-  return opentype.loadSync(`node_modules/@fontsource/${name}/files/${name}-${subset}-${weight}-${variant}.woff`)
+function latin(weight, style = 'normal') {
+  return opentype.loadSync(fromRoot(`node_modules/@fontsource/crimson-pro/files/crimson-pro-latin-${weight}-${style}.woff`))
 }
 
+const chinese = readFileSync(fromRoot('fonts/NotoSerifSC-Regular.woff'))
+const italic = latin(400, 'italic')
 const faces = {
-  signature: font('dm-serif-display', 400, 'italic'),
-  title: font('crimson-pro', 500),
-  italic: font('crimson-pro', 400, 'italic'),
-  roman: font('crimson-pro', 400),
-  zh: font('zcool-xiaowei', 400, 'normal', 'chinese-simplified')
+  signature: italic, title: latin(600), italic, roman: latin(400),
+  zh: opentype.parse(Uint8Array.from(chinese).buffer)
 }
 
 export function escape(text) {
@@ -18,28 +19,47 @@ export function escape(text) {
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 }
 
+// Collect only rendered glyphs after wrapping. Mobile and desktop often share a subset.
+const subsets = new Map()
+export async function embedFont(markup) {
+  const text = Array.from(markup.matchAll(/<text class="zh"[^>]*>([^<]*)<\/text>/g), m => m[1]).join('')
+  const chars = [...new Set(text)].sort().join('')
+  if (!chars) return markup
+  if (!subsets.has(chars)) {
+    // Glyphs are individually positioned in horizontal text.
+    const font = await subsetFont(chinese, chars, {
+      targetFormat: 'woff2', keepFeatures: [],
+      dropTables: ['GPOS', 'GSUB', 'GDEF', 'BASE', 'vhea', 'vmtx', 'VORG']
+    })
+    subsets.set(chars, font.toString('base64'))
+  }
+  const url = 'data:font/woff2;base64,' + subsets.get(chars)
+  return markup.replace('<style>', `<style>
+@font-face{font-family:CoastalSC;src:url("${url}") format("woff2");font-weight:400}`)
+}
+
 export function svg(title, width, height, body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">
 <title>${escape(title)}</title>
 <style>
-svg{--ink:#173853;--text:#264960;--muted:#526d80;--blue:#126f94;--red:#c34a31;--rule:#a9cbd4;--foam:#d5edf0;--water:#56b5c0;--paper:#fff}
-@media(prefers-color-scheme:dark){svg{--ink:#f0f4ed;--text:#d6e8ee;--muted:#a5becc;--blue:#7fdaef;--red:#ff9879;--rule:#466c7c;--foam:#1a3a49;--water:#4099a6;--paper:#0d1117}}
+svg{--ink:#1b3a4b;--text:#4b5563;--muted:#526d80;--caption:#94a3b8;--blue:#126f94;--red:#c34a31;--rule:#a9cbd4;--foam:#d5edf0;--water:#56b5c0;--paper:#ffffff}
+.zh{font-family:CoastalSC,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-weight:400}
 </style>
+<rect x=".5" y=".5" width="${width-1}" height="${height-1}" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
 ${body.trim().replace(/[ \t]+$/gm, '')}
 </svg>
 `
 }
 
-// Output only the glyphs used by each illustration. No remote fonts at view time.
+// Latin outlines and embedded CJK text use the same advance widths as the line breaker.
 function typeset(value, face, size) {
   let width = 0
   const glyphs = []
   for (const ch of String(value)) {
-    const f = faces[face].charToGlyphIndex(ch) ? faces[face] : faces.zh
-    const glyph = f.charToGlyph(ch)
-    const advance = glyph.index ? glyph.advanceWidth / f.unitsPerEm * size : size
-    glyphs.push({ ch, glyph, f, x: width, advance })
-    width += advance
+    const font = faces[face].charToGlyphIndex(ch) ? faces[face] : faces.zh
+    const glyph = font.charToGlyph(ch)
+    glyphs.push({ch, glyph, font, x:width})
+    width += glyph.index ? glyph.advanceWidth / font.unitsPerEm * size : size
   }
   return { width, glyphs }
 }
@@ -52,15 +72,15 @@ export function type(value, x, y, size, face = 'roman', color = 'ink', max = Inf
   const { width, glyphs } = typeset(value, face, size)
   const scale = width > max ? max / width : 1
   const start = x - (anchor === 'end' ? width : anchor === 'middle' ? width / 2 : 0) * scale
-  let path = '', fallback = ''
+  let path = '', text = ''
   for (const letter of glyphs) {
-    if (!letter.glyph.index) {
-      fallback += `<text x="${letter.x}" font-size="${size}" font-family="serif">${escape(letter.ch)}</text>`
+    if (letter.font === faces.zh) {
+      text += `<text class="zh" x="${letter.x.toFixed(2)}" font-size="${size}">${escape(letter.ch)}</text>`
     } else {
-      path += letter.glyph.getPath(letter.x, 0, size, {}, letter.f).toPathData(1)
+      path += letter.glyph.getPath(letter.x, 0, size, {}, letter.font).toPathData(1)
     }
   }
-  return `<g transform="translate(${start.toFixed(2)} ${y}) scale(${scale.toFixed(4)})" fill="var(--${color})"><path d="${path}"/>${fallback}</g>`
+  return `<g transform="translate(${start.toFixed(2)} ${y}) scale(${scale.toFixed(4)})" fill="var(--${color})">${path ? `<path d="${path}"/>` : ''}${text}</g>`
 }
 
 export function mono(value, x, y, size = 13, color = 'blue', anchor = 'start', spacing = 2) {
@@ -69,23 +89,28 @@ export function mono(value, x, y, size = 13, color = 'blue', anchor = 'start', s
 
 export function lines(value, face, size, width, limit = 2) {
   const result = []
+  const fits = s => measure(s, face, size) <= width
   let line = ''
-  for (const token of value.match(/(?:[a-zA-Z0-9_]+|.)[，。！？、）》」：,!?]*/gu) ?? []) {
-    if (line && measure(line + token, face, size) > width) {
-      result.push(line.trim())
-      line = ''
-      if (result.length === limit) {
-        let last = result.pop()
-        while (measure(last + '...', face, size) > width) last = last.slice(0, -1)
-        return result.concat(last.trimEnd() + '...')
+  // Keep short words and punctuation together, break oversized identifiers by character.
+  const tokens = value.trim().replace(/\s+/gu, ' ').match(/(?:[a-zA-Z0-9_]+|.)[，。！？、）》」：,!?]*/gu) ?? []
+  for (const token of tokens) {
+    for (const part of fits(token) ? [token] : Array.from(token)) {
+      if (line && !fits(line + part)) {
+        if (result.length === limit - 1) {
+          const tail = Array.from(line.trimEnd())
+          while (tail.length && !fits(tail.join('') + '…')) tail.pop()
+          return result.concat(tail.join('').trimEnd() + '…')
+        }
+        result.push(line.trimEnd())
+        line = ''
       }
+      if (line || part !== ' ') line += part
     }
-    line += token
   }
-  return line.trim() ? result.concat(line.trim()) : result
+  return line ? result.concat(line) : result
 }
 
-const photo = readFileSync('art/cape.jpg').toString('base64')
+const photo = readFileSync(fromRoot('art/cape.jpg')).toString('base64')
 
 function cancellation(x, y, scale) {
   return `<g transform="translate(${x} ${y}) rotate(-14) scale(${scale})" color="#d05338" opacity=".9">
@@ -95,19 +120,19 @@ function cancellation(x, y, scale) {
       <path d="M0 -11V15m-15 -12q15 23 30 0M-15 10V2l7 2m23 6V2l-7 2M-9 -6H9" stroke-width="2.6" stroke-linejoin="round"/>
       <circle cy="-13" r="3.3"/>
     </g>
-    <g fill="currentColor" font-family="monospace" font-weight="bold" font-size="10" text-anchor="middle">
-      ${Array.from('COASTAL POST').map((c, i) => `<text transform="rotate(${(i - 5.5) * 13})" y="-27">${c}</text>`).join('')}
-      ${Array.from('✦ AIR MAIL ✦').map((c, i) => `<text transform="rotate(${(5.5 - i) * 13})" y="34">${c}</text>`).join('')}
+    <g fill="currentColor" font-family="monospace" font-weight="bold" font-size="13" text-anchor="middle">
+      ${Array.from('COAST POST').map((c, i) => `<text transform="rotate(${(i - 4.5) * 16})" y="-26">${c}</text>`).join('')}
+      ${Array.from('AIR MAIL').map((c, i) => `<text transform="rotate(${(3.5 - i) * 17})" y="35">${c}</text>`).join('')}
     </g></g>`
 }
 
 export function cover(profile, mobile) {
   const { name, login, intro, english } = profile
   const w = mobile ? 390 : 960, area = mobile ? 362 : 402
-  const size = Math.min(mobile ? 74 : 102, area / measure(name, 'signature', 1))
+  const size = Math.min(mobile ? 82 : 112, area / measure(name, 'signature', 1))
   const length = measure(name, 'signature', size)
-  const picW = mobile ? 368 : 520
-  const nameY = mobile ? 104 : 150
+  const picW = mobile ? 364 : 517
+  const nameY = mobile ? 101 : 146
   const lineY = nameY + 13
   const handle = login ? '@' + login : ''
   const alt = `${name} ${handle} · ${intro} ${english} · 戴红围巾的三花猫眺望海角灯塔`
@@ -125,10 +150,10 @@ export function cover(profile, mobile) {
     ${type(intro, 0, caption - (mobile ? 30 : 34), mobile ? 21 : 23.5, 'roman', 'text', area+4)}
     ${type(english, 0, caption, mobile ? 19.5 : 21.5, 'italic', 'muted', area)}
   </g>
-  <g transform="translate(${mobile ? 11 : 428} ${mobile ? 207 : 24}) rotate(1.1 ${picW/2} ${picW/4})">
+  <g transform="translate(${mobile ? 13 : 428} ${mobile ? 207 : 24}) rotate(1.1 ${picW/2} ${picW/4})">
     <rect x="-6" y="-6" width="${picW+12}" height="${picW/2+12}" fill="#fffdf7" stroke="#aac1c8"/>
     <image width="${picW}" height="${picW/2}" xlink:href="data:image/jpeg;base64,${photo}"/>
   </g>
-  ${mobile ? cancellation(324, 377, .82) : cancellation(437, 256, 1.03)}
+  ${mobile ? cancellation(324, 377, 1.04) : cancellation(437, 256, 1.03)}
   `)
 }

@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { cover, escape } from './print.mjs'
+import { root, fromRoot } from './paths.mjs'
+import { cover, escape, embedFont } from './print.mjs'
 import { dispatch } from './boat.mjs'
 import { heading, letter, signOff } from './letters.mjs'
 import { tide } from './tide.mjs'
@@ -28,7 +29,8 @@ const studio = [
   }
 ]
 
-export function build(config, data, dir = '.') {
+export async function build(config, data, dir = root) {
+  dir = fromRoot(dir)
   const profile = { ...config, login: data.login, name: config.name || data.login || 'Ricky' }
   const url = data.login ? 'https://github.com/' + data.login : ''
   const items = selectProjects(data, config.projects)
@@ -39,7 +41,7 @@ export function build(config, data, dir = '.') {
     images.set(id, desktop)
     images.set(id + '-small', render(true))
     const alt = desktop.match(/<title>(.*?)<\/title>/s)[1].replace(/\s+/g, ' ')
-    const picture = `<picture><source media="(max-width: 767px)" srcset="assets/${id}-small.svg"><img width="100%" src="assets/${id}.svg" alt="${alt}"></picture>`
+    const picture = `<picture><source media="(max-width: 767px)" srcset="assets/${id}-small.svg"><img align="top" width="100%" src="assets/${id}.svg" alt="${alt}"></picture>`
     blocks.push(link ? `<a href="${escape(link)}">${picture}</a>` : picture)
   }
   block('cover', mobile => cover(profile, mobile), 'art/cape.jpg')
@@ -58,17 +60,17 @@ export function build(config, data, dir = '.') {
   block('sign-off', mobile => signOff(profile.name, mobile), 'art/avatar.jpg')
 
   mkdirSync(join(dir, 'assets'), {recursive:true})
-  for (const [id, svg] of images) writeFileSync(join(dir, 'assets', id+'.svg'), svg)
+  for (const [id, svg] of images) writeFileSync(join(dir, 'assets', id+'.svg'), await embedFont(svg))
   const readme = '<!-- Edit profile.json and run npm run build. See GUIDE.md. -->\n\n<p>\n  ' +
     blocks.join('\n  ') + '\n</p>\n'
   writeFileSync(join(dir,'README.md'), readme)
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const read = path => JSON.parse(readFileSync(path,'utf8'))
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const read = path => JSON.parse(readFileSync(fromRoot(path),'utf8'))
   const config = read('profile.json')
   const owner = process.argv[2]
-  const data = owner ? fetchProfile(owner) : existsSync('activity.json') ? read('activity.json') : {}
-  build(config, data)
-  if (owner) writeFileSync('activity.json', JSON.stringify(data, null, 2) + '\n')
+  const data = owner ? fetchProfile(owner) : existsSync(fromRoot('activity.json')) ? read('activity.json') : {}
+  await build(config, data)
+  if (owner) writeFileSync(fromRoot('activity.json'), JSON.stringify(data, null, 2) + '\n')
 }

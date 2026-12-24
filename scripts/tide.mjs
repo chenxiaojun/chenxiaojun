@@ -51,7 +51,7 @@ export function tide(weeks, mobile) {
   const ticks = mobile ? 3 : 6
   const dates = Array.from({ length: ticks+1 }, (_, i) => {
     const n = Math.round((weeks.length - 1) * i / ticks)
-    return mono(weeks[n].date.slice(0,7).replace('-', '.'), x(n), floor+28, 13, 'muted',
+    return mono(weeks[n].date.slice(0,7).replace('-', '.'), x(n), floor+28, mobile ? 15 : 13, 'muted',
       i === 0 ? 'start' : i === ticks ? 'end' : 'middle', .2)
   }).join('')
   return svg(`近一年 · ${summary} · ${busiest}`, w, floor+51, `

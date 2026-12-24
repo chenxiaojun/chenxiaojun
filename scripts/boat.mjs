@@ -81,12 +81,12 @@ const scene = `<g shape-rendering="crispEdges">
   </g>`
 
 export function dispatch(mobile) {
-  const title = '让工具接住日常琐事'
-  const line = 'Currently'
-  const tags = 'CLI & Scripts · Database · Indie Apps'
+  const title = '全栈系统、工程工具与独立应用'
+  const line = 'Focus'
+  const tags = 'Full-stack · CLI & Scripts · Database · Indie Apps'
   const width = mobile ? 390 : 960
   const sea = mobile ? 221 : 161
-  return svg(`现在在做 · ${title} · ${line} · ${tags} · 三花猫扬帆出海`, width, sea + (mobile ? 24 : 34), `
+  return svg(`聚焦方向 · ${title} · ${line} · ${tags} · 三花猫扬帆出海`, width, sea + (mobile ? 24 : 34), `
     <style>
       @media(prefers-reduced-motion:no-preference) {
         .boat{animation:bob 4s ease-in-out infinite}
@@ -100,10 +100,10 @@ export function dispatch(mobile) {
     <path d="M0 ${sea}H${width}" stroke="var(--rule)" stroke-width="1.5"/>
     <g transform="translate(${mobile ? 9 : 12} ${mobile ? 5 : 30})">
       <circle cx="6" cy="14" r="5" fill="var(--red)"/>
-      ${type('现在在做', 22, 20, 18, 'roman', 'blue')}
-      ${type(line, 107, 20, 17.5, 'italic', 'muted')}
-      ${type(title, 0, 60, mobile ? 28 : 31, 'title', 'ink', mobile ? 360 : 386)}
-      ${type(tags, 1, 91, mobile ? 17.5 : 19, 'roman', 'muted', 350)}
+      ${type('聚焦方向', 22, 20, 18, 'roman', 'blue')}
+      ${type(line, 110, 20, 17.5, 'italic', 'muted')}
+      ${type(title, 0, 60, mobile ? 24 : 28, 'title', 'ink', mobile ? 360 : 386)}
+      ${type(tags, 1, 91, mobile ? 17 : 19, 'roman', 'muted', mobile ? 370 : 410)}
     </g>
     <g transform="translate(${mobile ? 201 : 708} ${mobile ? 119.8 : 27.6}) scale(${mobile ? 2.2 : 2.9})">${scene}</g>`)
 }

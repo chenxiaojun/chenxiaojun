@@ -19,7 +19,9 @@ function queryGitHub(login, cursor) {
   const args = ['api', 'graphql', '-f', 'query=' + query, '-f', 'login=' + login,
     '-F', 'firstPage=' + !cursor]
   if (cursor) args.push('-f', 'cursor=' + cursor)
-  const response = JSON.parse(execFileSync('gh', args, {encoding: 'utf8'}))
+  const token = process.env.PROFILE_TOKEN || process.env.GITHUB_TOKEN || process.env.GH_TOKEN
+  const env = token ? {...process.env, GH_TOKEN: token} : process.env
+  const response = JSON.parse(execFileSync('gh', args, {encoding: 'utf8', env}))
   if (response.errors) throw new Error(response.errors[0].message)
   return response.data.user
 }
@@ -55,9 +57,12 @@ export function fetchProfile(owner, request = queryGitHub) {
 export function selectProjects(data, choices) {
   const all = data.projects || []
   if (!choices.length) return [...all].sort((a,b) => b.stars - a.stars).slice(0, 5)
-  return choices.map(choice => {
+  return choices.flatMap(choice => {
     const found = all.find(item => item.name === choice.name)
-    if (!found) throw new Error('未找到配置的公开项目 ' + choice.name)
+    if (!found) {
+      console.warn('Warning: 跳过不可用的公开项目 ' + choice.name)
+      return []
+    }
     return {...found, description: choice.description ?? found.description, english: choice.english}
   })
 }

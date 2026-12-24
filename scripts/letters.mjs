@@ -83,30 +83,31 @@ function star(x, y) {
 export function letter(item, index, mobile) {
   const w = mobile ? 390 : 960
   const x = mobile ? 64 : 95
-  const titleSize = mobile ? 24 : 28
-  const summarySize = mobile ? 17.5 : 18.5
-  const width = mobile ? 314 : 674
+  const titleSize = mobile ? 24 : 25
+  const summarySize = mobile ? 17 : 14.5
+  const englishSize = mobile ? 16 : 13
+  const width = mobile ? 310 : 654
   const titles = lines(item.name, 'title', titleSize, mobile ? 280 : 675)
   let y = 42
   let body = stamp(index, mobile) + arrow(w)
   for (const title of titles) {
     body += type(title, x, y, titleSize, 'title', 'ink', mobile ? 280 : 675)
-    y += 28
+    y += 30
   }
   for (const text of lines(item.description || '', 'roman', summarySize, width)) {
     body += type(text, x, y, summarySize, 'roman', 'text', width)
-    y += 24
+    y += 26
   }
-  for (const text of lines(item.english || '', 'italic', summarySize, width)) {
-    body += type(text, x, y, summarySize, 'italic', 'muted', width)
-    y += 23
+  for (const text of lines(item.english || '', 'italic', englishSize, width)) {
+    body += type(text, x, y, englishSize, 'italic', 'caption', width)
+    y += 25
   }
   const label = item.language || ''
   const hasStars = item.stars >= 10
   if (mobile) {
     if (hasStars) body += star(x+8, y-3) + type(item.stars.toLocaleString('en-US'), x+24, y+2, 17, 'title', 'red')
-    if (label) body += mono(label, w-14, y+2, 13, 'blue', 'end', 1)
-    if (hasStars || label) y += 24
+    if (label) body += mono(label, w-14, y+2, 15, 'blue', 'end', 1)
+    if (hasStars || label) y += 26
   } else {
     if (hasStars) body += star(w-55, 34) + type(item.stars.toLocaleString('en-US'), w-72, 40, 21, 'title', 'red', 88, 'end')
     if (label) body += mono(label, w-50, hasStars ? 71 : 39, 14, 'blue', 'end', 1)

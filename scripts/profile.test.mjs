@@ -8,7 +8,8 @@ import { fetchProfile, selectProjects } from './github.mjs'
 import { tide, weeklyCounts } from './tide.mjs'
 import { dispatch } from './boat.mjs'
 import { letter } from './letters.mjs'
-import { lines } from './print.mjs'
+import { fromRoot } from './paths.mjs'
+import { lines, measure } from './print.mjs'
 
 const calendar = {
   totalContributions: 12,
@@ -36,12 +37,15 @@ test('分页统计公开自有项目，近期更新排除主页和归档仓库',
   assert.deepEqual(selectProjects(data, []).map(item => item.name), ['best','last'])
 })
 
-test('指定项目时保留顺序、双语和真实星标，不存在的项目报错', () => {
+test('指定项目时保留顺序、双语和真实星标，缺失项目告警并跳过', t => {
   const [project] = selectProjects(data, [{name:'last',description:'测试',english:'Test'}])
   assert.equal(project.stars, 5)
   assert.equal(project.description, '测试')
   assert.equal(project.english, 'Test')
-  assert.throws(() => selectProjects(data, [{name:'absent'}]), /未找到/)
+  const warn = t.mock.method(console, 'warn', () => {})
+  const valid = selectProjects(data, [{name:'absent'}, {name:'best'}])
+  assert.deepEqual(valid.map(repo => repo.name), ['best'])
+  assert.match(warn.mock.calls[0].arguments[0], /Warning.*absent/)
 })
 
 test('核对周贡献与全年总数，零贡献也能画图', () => {
@@ -58,20 +62,28 @@ test('并列峰值全部标注，活跃周数只计非零周', () => {
   assert.equal(graph.match(/<circle/g).length, 4)
 })
 
-test('初次预览不编造统计，发布后只链接到仓库所有者和本地资源', () => {
-  const config = JSON.parse(readFileSync('profile.json', 'utf8'))
+test('初次预览不编造统计，发布后只链接到仓库所有者和本地资源', async () => {
+  const config = JSON.parse(readFileSync(fromRoot('profile.json'), 'utf8'))
   for (const input of [{}, data]) {
     const dir = mkdtempSync(join(tmpdir(), 'profile-check-'))
-    build({...config, projects: []}, input, dir)
+    await build({...config, projects: []}, input, dir)
     const html = readFileSync(join(dir, 'README.md'), 'utf8')
     for (const [,file] of html.matchAll(/(?:src|srcset)="([^"]+)"/g)) {
       assert.ok(existsSync(join(dir,file)), file)
       const svg = readFileSync(join(dir, file),'utf8')
       const image = svg.match(/data:image\/jpeg;base64,([A-Za-z0-9+/=]+)"/)
       if (file.startsWith('assets/cover')) {
-        assert.ok(image && Buffer.from(image[1], 'base64').equals(readFileSync('art/cape.jpg')), file)
+        assert.ok(image && Buffer.from(image[1], 'base64').equals(readFileSync(fromRoot('art/cape.jpg'))), file)
       }
-      const markup = image ? svg.replace(image[1], '') : svg
+      assert.ok(svg.includes('rx="12" fill="#ffffff" stroke="#e5e7eb"'), file)
+      if (svg.includes('class="zh"')) {
+        const raw = svg.match(/data:font\/woff2;base64,([^"]+)/)?.[1]
+        assert.ok(raw, file)
+        const font = Buffer.from(raw, 'base64')
+        assert.equal(font.toString('ascii', 0, 4), 'wOF2')
+        assert.ok(font.length <= 35 * 1024, file)
+      }
+      const markup = svg.replace(/base64,[A-Za-z0-9+/=]+/g, 'base64,')
       const invalid = markup.match(/NaN|Infinity|<script|<foreignObject|xlink:href="https?:/)
       assert.ok(!invalid, file + ' contains ' + invalid?.[0])
     }
@@ -96,6 +108,15 @@ test('手机上中文断行时标点跟随前一个字', () => {
   assert.ok(rows.every(row => !/^[，。]/.test(row)))
 })
 
+test('中英文混排和长标识符按字宽折行，末行省略号不超宽', () => {
+  for (const value of ['查询包裹 API 状态。'.repeat(10), 'DeliveryTracking'.repeat(20)]) {
+    const rows = lines(value, 'roman', 15, 118)
+    assert.equal(rows.length, 2)
+    assert.ok(rows[1].endsWith('…'))
+    assert.ok(rows.every(row => measure(row, 'roman', 15) <= 118))
+  }
+})
+
 test('星标阈值覆盖 9 和 10，保留语言与箭头', () => {
   for (const mobile of [false,true]) {
     for (const stars of [0,1,9,10,11]) {
@@ -110,18 +131,18 @@ test('星标阈值覆盖 9 和 10，保留语言与箭头', () => {
 test('状态区固定展示方向和帆船，无推送日期和统计', () => {
   for (const mobile of [false,true]) {
     const image=dispatch(mobile)
-    assert.match(image,/现在在做/)
-    assert.match(image,/Currently/)
+    assert.match(image,/聚焦方向/)
+    assert.match(image,/Focus/)
     assert.match(image,/CLI &amp; Scripts · Database · Indie Apps/)
     assert.doesNotMatch(image,/Latest push|上次推送|公开仓库|stars|2024/)
     assert.match(image,/class="boat"/)
   }
 })
-test('49 次隐藏年度区，50 次恢复罗盘，每个项目独立跳转并保留寄语', () => {
-  const config=JSON.parse(readFileSync('profile.json','utf8'))
+test('49 次隐藏年度区，50 次恢复罗盘，每个项目独立跳转并保留寄语', async () => {
+  const config=JSON.parse(readFileSync(fromRoot('profile.json'),'utf8'))
   for (const total of [0,7,49,50,51]) {
     const dir=mkdtempSync(join(tmpdir(),'profile-threshold-'))
-    build({...config,projects:[]},{...data,weeks:[{date:'2026-01-01',count:total}]},dir)
+    await build({...config,projects:[]},{...data,weeks:[{date:'2026-01-01',count:total}]},dir)
     const html=readFileSync(join(dir,'README.md'),'utf8')
     assert.equal(html.includes('assets/tide.svg'),total>=50)
     assert.equal(html.includes('assets/year.svg'),total>=50)
