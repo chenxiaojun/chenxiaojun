@@ -43,7 +43,7 @@ export function build(config, data, dir = '.') {
     blocks.push(link ? `<a href="${escape(link)}">${picture}</a>` : picture)
   }
   block('cover', mobile => cover(profile, mobile), 'art/cape.jpg')
-  block('dispatch', mobile => dispatch(data, mobile), data.latest ? url+'/'+data.latest : 'scripts/boat.mjs')
+  block('dispatch', mobile => dispatch(mobile))
   if (items.length) {
     block('index', mobile => heading('项目选录', 'Selected projects', mobile), url+'?tab=repositories')
   } else {
@@ -51,8 +51,8 @@ export function build(config, data, dir = '.') {
   }
   const list = items.length ? items : studio
   list.forEach((item,i) => block('work-'+(i+1), mobile => letter(item, i, mobile), item.href || url+'/'+item.name))
-  if (data.weeks?.length) {
-    block('year', mobile => heading('一年潮汐', 'A year in waves', mobile))
+  if (data.weeks?.reduce((sum, week) => sum + week.count, 0) >= 50) {
+    block('year', mobile => heading('一年潮汐', 'A year in waves', mobile, 'compass'))
     block('tide', mobile => tide(data.weeks, mobile), url+'?tab=overview')
   }
   block('sign-off', mobile => signOff(profile.name, mobile), 'art/avatar.jpg')

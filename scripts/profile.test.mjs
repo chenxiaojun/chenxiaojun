@@ -7,6 +7,7 @@ import { build } from './build.mjs'
 import { fetchProfile, selectProjects } from './github.mjs'
 import { tide, weeklyCounts } from './tide.mjs'
 import { dispatch } from './boat.mjs'
+import { letter } from './letters.mjs'
 import { lines } from './print.mjs'
 
 const calendar = {
@@ -77,7 +78,7 @@ test('初次预览不编造统计，发布后只链接到仓库所有者和本�
     if (input.login) {
       assert.match(html, /github\.com\/example\/best/)
       assert.match(html, /&lt;HTML&gt; &amp; 中文/)
-      assert.match(html, /12 次贡献/)
+      assert.doesNotMatch(html, /次贡献|assets\/tide|assets\/year/)
     } else {
       assert.doesNotMatch(html, /次贡献| stars|github\.com/)
     }
@@ -85,7 +86,7 @@ test('初次预览不编造统计，发布后只链接到仓库所有者和本�
 })
 
 test('帆船动画遵循减少动态效果偏好', () => {
-  assert.match(dispatch({}, false), /@media\(prefers-reduced-motion:no-preference\)/)
+  assert.match(dispatch(false), /@media\(prefers-reduced-motion:no-preference\)/)
 })
 
 test('手机上中文断行时标点跟随前一个字', () => {
@@ -93,4 +94,47 @@ test('手机上中文断行时标点跟随前一个字', () => {
   assert.ok(rows.length > 1)
   assert.equal(rows.join(''), '晴空万里，猫在看海。')
   assert.ok(rows.every(row => !/^[，。]/.test(row)))
+})
+
+test('星标阈值覆盖 9 和 10，保留语言与箭头', () => {
+  for (const mobile of [false,true]) {
+    for (const stars of [0,1,9,10,11]) {
+      const image=letter({name:'repo',language:'Ruby',stars},0,mobile)
+      assert.equal(image.includes(stars+' stars'),stars>=10)
+      assert.equal(image.includes('stroke="var(--red)"'),stars>=10)
+      assert.match(image,/Ruby/)
+      assert.match(image,/stroke-linecap="round" stroke-linejoin="round"/)
+    }
+  }
+})
+test('状态区固定展示方向和帆船，无推送日期和统计', () => {
+  for (const mobile of [false,true]) {
+    const image=dispatch(mobile)
+    assert.match(image,/现在在做/)
+    assert.match(image,/Currently/)
+    assert.match(image,/CLI &amp; Scripts · Database · Indie Apps/)
+    assert.doesNotMatch(image,/Latest push|上次推送|公开仓库|stars|2024/)
+    assert.match(image,/class="boat"/)
+  }
+})
+test('49 次隐藏年度区，50 次恢复罗盘，每个项目独立跳转并保留寄语', () => {
+  const config=JSON.parse(readFileSync('profile.json','utf8'))
+  for (const total of [0,7,49,50,51]) {
+    const dir=mkdtempSync(join(tmpdir(),'profile-threshold-'))
+    build({...config,projects:[]},{...data,weeks:[{date:'2026-01-01',count:total}]},dir)
+    const html=readFileSync(join(dir,'README.md'),'utf8')
+    assert.equal(html.includes('assets/tide.svg'),total>=50)
+    assert.equal(html.includes('assets/year.svg'),total>=50)
+    assert.equal(html.includes('次贡献'),total>=50)
+    assert.doesNotMatch(html,/<a[^>]*><picture><source[^>]*dispatch/)
+    for (const [index,name] of ['best','last'].entries()) {
+      assert.ok(html.includes('<a href="https://github.com/example/'+name+'"><picture><source media="(max-width: 767px)" srcset="assets/work-'+(index+1)+'-small.svg">'))
+    }
+    assert.match(html,/愿你一路顺风，靠岸时有好消息。 Fair winds and good news at the next port. — Ricky/)
+    if(total>=50)for(const suffix of ['','-small']) {
+      const heading=readFileSync(join(dir,'assets/year'+suffix+'.svg'),'utf8')
+      assert.match(heading,/data-ornament="compass"/)
+      assert.doesNotMatch(heading,/M-86 3C/)
+    }
+  }
 })

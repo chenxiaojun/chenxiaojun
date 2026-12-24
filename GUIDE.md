@@ -39,7 +39,7 @@ git push -u origin main
 
 在同名仓库推送到 `main`、手动运行 **Actions → Coastal post → Run workflow** 或每天北京时间 06:23 的定时任务都会触发更新。[工作流](.github/workflows/profile.yml) 用 GitHub 托管运行器的临时令牌和 [GitHub CLI](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-github-cli) 查询公开项目与[贡献日历](https://docs.github.com/en/graphql/reference/users#contributioncalendar)。不需要配置个人令牌。
 
-- 公开仓库与累计星标统计仅计入自有的公开非 Fork 仓库，含归档项目与主页。最近更新按可展示项目的推送时间选取。
-- 每周贡献按 GitHub 返回的日历汇总，首尾可能不是完整周。总数会和 GitHub 返回值核对。红点表示周贡献的并列峰值，活跃周指至少有一次贡献的周。
+- 状态区固定展示工具方向与像素帆船，隐藏推送日期及统计。项目行仅在星标数达到 10 时显示星标数字，每行均可独立跳转。
+- 近一年贡献达到 50 时才展示「一年潮汐」及罗盘，低于 50 时直接衔接底部寄语。每周贡献按 GitHub 返回的日历汇总，首尾可能不是完整周。总数会和 GitHub 返回值核对。红点表示周贡献的并列峰值，活跃周指至少有一次贡献的周。
 - 发布前展示「制作手记」，有公开项目后展示「项目选录」。没有贡献记录快照时隐藏年度图。成功后保存 `activity.json`，本地再次构建可离线复用。
 - 没有内容变化时不会创建提交。查询或测试失败时工作流停止，保留已发布版本。在 Actions 中可查看失败步骤，若写入失败需检查仓库权限和分支保护。

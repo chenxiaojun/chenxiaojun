@@ -80,13 +80,13 @@ const scene = `<g shape-rendering="crispEdges">
     <path class="ripples" fill="var(--water)" d="M8 51h10v1H8zM19 54h11v1H19zM36 51h7v1h-7zM50 52h5v1h-5zM-50 51h4v1h-4z"/>
   </g>`
 
-export function dispatch({ latest, latestDate, stars, repositories }, mobile) {
-  const title = latest ? latest : '给帆船添一点风'
-  const line = latest ? ['Latest push', latestDate?.replaceAll('-', '.')].filter(Boolean).join('  ·  ') : 'A little wind for the sails'
-  const stats = latest ? `${repositories} 个自建公开仓库   /   ${stars.toLocaleString('en-US')} stars` : '像素画  /  SVG + CSS'
+export function dispatch(mobile) {
+  const title = '让工具接住日常琐事'
+  const line = 'Currently'
+  const tags = 'CLI & Scripts · Database · Indie Apps'
   const width = mobile ? 390 : 960
   const sea = mobile ? 221 : 161
-  return svg(`近况 · ${title} · ${line} · ${stats} · 三花猫扬帆出海`, width, sea + (mobile ? 24 : 34), `
+  return svg(`现在在做 · ${title} · ${line} · ${tags} · 三花猫扬帆出海`, width, sea + (mobile ? 24 : 34), `
     <style>
       @media(prefers-reduced-motion:no-preference) {
         .boat{animation:bob 4s ease-in-out infinite}
@@ -100,10 +100,10 @@ export function dispatch({ latest, latestDate, stars, repositories }, mobile) {
     <path d="M0 ${sea}H${width}" stroke="var(--rule)" stroke-width="1.5"/>
     <g transform="translate(${mobile ? 9 : 12} ${mobile ? 5 : 30})">
       <circle cx="6" cy="14" r="5" fill="var(--red)"/>
-      ${type(latest ? '上次推送' : '手头在做', 22, 20, 18, 'roman', 'blue')}
+      ${type('现在在做', 22, 20, 18, 'roman', 'blue')}
       ${type(line, 107, 20, 17.5, 'italic', 'muted')}
       ${type(title, 0, 60, mobile ? 28 : 31, 'title', 'ink', mobile ? 360 : 386)}
-      ${type(stats, 1, 91, mobile ? 17.5 : 19, 'roman', 'muted', 350)}
+      ${type(tags, 1, 91, mobile ? 17.5 : 19, 'roman', 'muted', 350)}
     </g>
     <g transform="translate(${mobile ? 201 : 708} ${mobile ? 119.8 : 27.6}) scale(${mobile ? 2.2 : 2.9})">${scene}</g>`)
 }

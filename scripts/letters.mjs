@@ -8,7 +8,18 @@ function plane(x, y, scale = 1) {
   </g>`
 }
 
-export function heading(zh, en, mobile) {
+function compass(x, y, scale) {
+  return `<g transform="translate(${x} ${y}) scale(${scale})" data-ornament="compass">
+    <circle r="19" fill="var(--paper)" stroke="var(--rule)" stroke-width="1.5"/>
+    <circle r="14" fill="none" stroke="var(--blue)" stroke-dasharray="1 5"/>
+    <path d="M-4-2 8-14 4 2Z" fill="var(--red)"/>
+    <path d="M4 2-8 14-4-2Z" fill="var(--blue)"/>
+    <circle r="2" fill="var(--paper)"/>
+    <path d="M0-23v3M0 20v3M-23 0h3M20 0h3" stroke="var(--blue)" stroke-width="1.5"/>
+  </g>`
+}
+
+export function heading(zh, en, mobile, ornament = 'plane') {
   const w = mobile ? 390 : 960
   const size = mobile ? 23 : 26
   const x = 11 + size * zh.length + (mobile ? 10 : 17)
@@ -19,7 +30,7 @@ export function heading(zh, en, mobile) {
     ${type(zh, 10, y, size, 'roman', 'ink')}
     ${type(en, x, y - 1, mobile ? 18 : 21, 'italic', 'muted', width)}
     <path d="M${end+16} ${y-8}H${w-(mobile ? 92 : 140)}" stroke="var(--rule)" stroke-width="1.4" stroke-dasharray="3 5"/>
-    ${plane(w - (mobile ? 37 : 53), y - 10, mobile ? .72 : 1)}
+    ${(ornament === 'compass' ? compass : plane)(w - (mobile ? 37 : 53), y - 10, mobile ? .72 : 1)}
   `)
 }
 
@@ -91,7 +102,7 @@ export function letter(item, index, mobile) {
     y += 23
   }
   const label = item.language || ''
-  const hasStars = item.stars > 0
+  const hasStars = item.stars >= 10
   if (mobile) {
     if (hasStars) body += star(x+8, y-3) + type(item.stars.toLocaleString('en-US'), x+24, y+2, 17, 'title', 'red')
     if (label) body += mono(label, w-14, y+2, 13, 'blue', 'end', 1)
