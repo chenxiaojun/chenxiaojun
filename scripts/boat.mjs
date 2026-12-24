@@ -81,9 +81,9 @@ const scene = `<g shape-rendering="crispEdges">
   </g>`
 
 export function dispatch(mobile) {
-  const title = '全栈系统、工程工具与独立应用'
+  const title = '把想法做成顺手的工具。'
   const line = 'Focus'
-  const tags = 'Full-stack · CLI & Scripts · Database · Indie Apps'
+  const tags = 'CLI & Scripts · Database · Indie Apps'
   const width = mobile ? 390 : 960
   const sea = mobile ? 221 : 161
   return svg(`聚焦方向 · ${title} · ${line} · ${tags} · 三花猫扬帆出海`, width, sea + (mobile ? 24 : 34), `

@@ -2,7 +2,7 @@
 
 <p>
   <a href="art/cape.jpg"><picture><source media="(max-width: 767px)" srcset="assets/cover-small.svg"><img align="top" width="100%" src="assets/cover.svg" alt="Ricky @chenxiaojun · 把重复的工作交给脚本，留点时间看海。 I write scripts to make time for the sea. · 戴红围巾的三花猫眺望海角灯塔"></picture></a>
-  <picture><source media="(max-width: 767px)" srcset="assets/dispatch-small.svg"><img align="top" width="100%" src="assets/dispatch.svg" alt="聚焦方向 · 全栈系统、工程工具与独立应用 · Focus · Full-stack · CLI &amp; Scripts · Database · Indie Apps · 三花猫扬帆出海"></picture>
+  <picture><source media="(max-width: 767px)" srcset="assets/dispatch-small.svg"><img align="top" width="100%" src="assets/dispatch.svg" alt="聚焦方向 · 把想法做成顺手的工具。 · Focus · CLI &amp; Scripts · Database · Indie Apps · 三花猫扬帆出海"></picture>
   <a href="https://github.com/chenxiaojun?tab=repositories"><picture><source media="(max-width: 767px)" srcset="assets/index-small.svg"><img align="top" width="100%" src="assets/index.svg" alt="项目选录 · Selected projects"></picture></a>
   <a href="https://github.com/chenxiaojun/vue-project"><picture><source media="(max-width: 767px)" srcset="assets/work-1-small.svg"><img align="top" width="100%" src="assets/work-1.svg" alt="vue-project · 用 Vue 搭仪表盘，试验 D3 可视化。 · A Vue dashboard with D3 experiments. · Vue"></picture></a>
   <a href="https://github.com/chenxiaojun/jmessage"><picture><source media="(max-width: 767px)" srcset="assets/work-2-small.svg"><img align="top" width="100%" src="assets/work-2.svg" alt="jmessage · 用 Ruby 接入极光 IM，支持批量注册、用户查询和资料更新。 · A Ruby client for batch registration, lookup and profile updates in JMessage. · Ruby"></picture></a>
