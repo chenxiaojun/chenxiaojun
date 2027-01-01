@@ -1,6 +1,6 @@
-### Hi there, I'm Ricky 👋
+Hi there, I'm Ricky 👋
 
-- Indie builder crafting zero-bloat CLI tools and visual web apps. 🛠️
-- Currently digging into code archaeology and data visualization. ✨
+- I build small tools, mostly out of curiosity.
+- I like software that's simple, fast, and easy on the eyes.
 
-Focused on full-stack, developer tooling, databases, and clean UI. Lifelong learner.
+Always tinkering. Still learning.
