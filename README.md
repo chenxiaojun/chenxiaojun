@@ -1,6 +1,6 @@
 Hi there, I'm Ricky 👋
 
-- I build small tools, mostly out of curiosity.
-- I like software that's simple, fast, and easy on the eyes.
+- Turning everyday annoyances into small tools.
+- Trying to leave things simpler than I found them.
 
-Always tinkering. Still learning.
+Software engineer by day, indie builder on the side.
